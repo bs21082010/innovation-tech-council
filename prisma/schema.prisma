@@ -7,145 +7,86 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Tenant {
-  id            String    @id @default(cuid())
-  name          String
-  slug          String    @unique
-  type          String    @default("organization")
-  config        String    @default("{}")
-  isActive      Boolean   @default(true)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  users         User[]
-  plans         Plan[]
-}
-
 model User {
   id            String    @id @default(cuid())
-  tenantId      String?
-  tenant        Tenant?   @relation(fields: [tenantId], references: [id])
   email         String    @unique
   name          String?
   passwordHash  String
-  role          String    @default("ENTREPRENEUR")
-  organization  String?
-  avatarUrl     String?
+  role          String    @default("USER")
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  plans         Plan[]
-  auditLogs     AuditLog[]
-  subscriptions Subscription[]
-  orders        Order[]
-  financialModels FinancialModel[]
-
-  @@index([tenantId])
 }
 
-model Plan {
-  id            String   @id @default(cuid())
-  tenantId      String?
-  tenant        Tenant?  @relation(fields: [tenantId], references: [id])
-  title         String
-  description   String?
-  industry      String
-  region        String
-  status        String   @default("DRAFT")
-  version       Int      @default(1)
-  isPublished   Boolean  @default(false)
-  certHash      String?
-  ownerId       String
-  owner         User     @relation(fields: [ownerId], references: [id])
-  sections      PlanSection[]
-  assumptions   Assumption[]
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  @@index([ownerId])
-  @@index([status])
-  @@index([tenantId])
-}
-
-model PlanSection {
-  id          String  @id @default(cuid())
-  planId      String
-  plan        Plan    @relation(fields: [planId], references: [id], onDelete: Cascade)
-  type        String
+model Idea {
+  id          String   @id @default(cuid())
+  name        String
   title       String
-  content     String  @default("{}")
-  order       Int
-  createdAt   DateTime @default(now())
-
-  @@index([planId])
-}
-
-model Assumption {
-  id          String  @id @default(cuid())
-  planId      String
-  plan        Plan    @relation(fields: [planId], references: [id], onDelete: Cascade)
   category    String
-  name        String
-  value       Float
-  unit        String?
-  isDynamic   Boolean @default(false)
-  dataSource  String?
-  updatedAt   DateTime @updatedAt
-
-  @@index([planId])
-}
-
-model AuditLog {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id])
-  action      String
-  entity      String
-  entityId    String
-  details     String   @default("{}")
-  ipAddress   String?
-  createdAt   DateTime @default(now())
-
-  @@index([userId])
-  @@index([createdAt])
-}
-
-model Subscription {
-  id              String   @id @default(cuid())
-  userId          String   @unique
-  user            User     @relation(fields: [userId], references: [id])
-  stripeId        String   @unique
-  stripePriceId   String
-  status          String   @default("active")
-  plan            String   @default("free")
-  currentPeriodEnd DateTime?
-  cancelAtPeriodEnd Boolean @default(false)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-}
-
-model Order {
-  id              String   @id @default(cuid())
-  userId          String
-  user            User     @relation(fields: [userId], references: [id])
-  stripeId        String   @unique
-  amount          Int
-  currency        String   @default("usd")
-  status          String   @default("pending")
-  planId          String?
-  createdAt       DateTime @default(now())
-
-  @@index([userId])
-}
-
-model FinancialModel {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name        String
-  assumptions String   @default("[]")
-  scenarios   String   @default("[]")
-  periodRange String   @default("{}")
+  description String
+  votes       Int      @default(0)
+  status      String   @default("SUBMITTED")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
 
-  @@index([userId])
+model ContactMessage {
+  id          String   @id @default(cuid())
+  userType    String
+  name        String
+  schoolNumber String?
+  house       String?
+  classField  String?
+  section     String?
+  description String
+  createdAt   DateTime @default(now())
+}
+
+model JoinApplication {
+  id          String   @id @default(cuid())
+  userType    String
+  name        String
+  schoolNumber String?
+  house       String?
+  classField  String?
+  section     String?
+  reason      String
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+}
+
+model NewsArticle {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  excerpt   String?
+  author    String?
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Resource {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  fileUrl     String?
+  type        String
+  category    String?
+  createdAt   DateTime @default(now())
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  bio       String?
+  avatarUrl String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model AdminSetting {
+  id        String   @id @default("admin")
+  password  String
+  updatedAt DateTime @updatedAt
 }

@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { Share_Tech_Mono, Orbitron } from "next/font/google";
+import { Inter, Orbitron } from "next/font/google";
 import "./globals.css";
 
-const shareTechMono = Share_Tech_Mono({
-  weight: "400",
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-share-tech-mono",
+  variable: "--font-inter",
 });
 
 const orbitron = Orbitron({
@@ -15,17 +14,18 @@ const orbitron = Orbitron({
 });
 
 export const metadata: Metadata = {
-  title: "VentureForge - AI Business Planning Platform",
-  description: "The gold standard platform for entrepreneurs, incubators, and institutions. Blending creativity, compliance, and integration in one place.",
+  title: "Innovation Tech Council — Shaping Ideas Into Existence",
+  description:
+    "A collective of builders turning bold concepts into real, production-grade software — from endpoint security to education tooling.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${shareTechMono.variable} ${orbitron.variable}`}>
+    <html lang="en" className={`${inter.variable} ${orbitron.variable}`}>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </head>
-      <body className="min-h-screen bg-[var(--background,#000000)] antialiased">{children}</body>
+      <body className="min-h-screen bg-[#0a0a0a] font-sans antialiased">{children}</body>
     </html>
   );
 }
