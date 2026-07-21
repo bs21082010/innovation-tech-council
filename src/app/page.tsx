@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
 const PARTNERS = ["Security", "Education", "AI", "Innovation", "Research", "Development"];
@@ -34,7 +35,11 @@ export default function HomePage() {
       <Hero />
       <Partners />
       <Programs />
+      <Portfolio />
+      <InTheLab />
+      <WhoWeAre />
       <WhatWeProvide />
+      <TeamSection />
       <FAQ />
       <ContactSection />
       <Footer />
@@ -132,9 +137,115 @@ function Programs() {
   );
 }
 
+function Portfolio() {
+  const [projects, setProjects] = useState<any[]>([]);
+  const [filter, setFilter] = useState("All");
+  useEffect(() => { fetch("/api/projects").then(r => r.json()).then(d => setProjects(d.projects || [])).catch(() => {}); }, []);
+  const filtered = filter === "All" ? projects : projects.filter((p) => p.category === filter);
+  const launched = filtered.filter((p) => p.status === "LAUNCHED");
+  if (launched.length === 0) return null;
+  return (
+    <section id="portfolio" className="relative z-10 py-24 border-t border-white/5">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="text-center mb-12">
+          <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">Our Work</h2>
+          <p className="text-sm text-gray-400 max-w-2xl mx-auto">Projects we've brought to life. A growing portfolio of tools built by the council. Each one started as an idea.</p>
+        </div>
+        <div className="flex justify-center gap-2 mb-8 flex-wrap">
+          {["All", "Security", "Education"].map((c) => (
+            <button key={c} onClick={() => setFilter(c)} className={`px-5 py-2 text-xs border transition-all ${filter === c ? "border-blue-500 bg-blue-500/10 text-blue-400" : "border-white/10 text-gray-500 hover:border-white/30"}`}>{c}</button>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {launched.map((p: any) => (
+            <div key={p.id} className="group border border-white/10 bg-white/5 p-6 hover:border-blue-500/40 transition-all">
+              <span className="text-xs text-blue-400/60 uppercase tracking-wider">{p.category}</span>
+              <h3 className="text-lg font-bold text-white mt-2 mb-2 group-hover:text-blue-400 transition-colors">{p.title}</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">{p.description}</p>
+              {p.linkUrl && <a href={p.linkUrl} className="inline-block mt-4 text-xs text-blue-400 hover:text-blue-300 transition-colors">Learn more &rarr;</a>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function InTheLab() {
+  const [projects, setProjects] = useState<any[]>([]);
+  useEffect(() => { fetch("/api/projects").then(r => r.json()).then(d => setProjects((d.projects || []).filter((p: any) => p.status === "IN_LAB"))).catch(() => {}); }, []);
+  if (projects.length === 0) return null;
+  return (
+    <section className="relative z-10 py-24 border-t border-white/5 bg-white/[0.02]">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="text-center mb-12">
+          <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">In the Lab</h2>
+          <p className="text-sm text-gray-400 max-w-2xl mx-auto">Upcoming projects — currently in development, ideas the council is actively shaping into reality.</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {projects.map((p: any) => (
+            <div key={p.id} className="border border-yellow-500/20 bg-white/[0.02] p-6">
+              <span className="text-xs text-yellow-400/60 uppercase tracking-wider">{p.category}</span>
+              <h3 className="text-lg font-bold text-white mt-2 mb-2">{p.title}</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">{p.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function WhoWeAre() {
+  return (
+    <section id="about" className="relative z-10 py-24 border-t border-white/5">
+      <div className="max-w-4xl mx-auto px-6 text-center">
+        <h2 className="text-2xl md:text-3xl font-bold text-white mb-6">A council for builders, not bystanders</h2>
+        <p className="text-sm text-gray-400 leading-relaxed max-w-3xl mx-auto mb-6">
+          Innovation Tech Council is where ideas meet execution. We take rough concepts and engineer them into dependable software. Our strength is in diversity — security engineers, educators, and product thinkers working side by side.
+        </p>
+        <p className="text-sm text-gray-500 leading-relaxed max-w-2xl mx-auto mb-8">
+          We believe the best products come from small, focused teams that own their work from sketch to ship.
+        </p>
+        <Link href="/join" className="clip-angled bg-gradient-to-r from-blue-600 to-purple-600 px-8 py-3.5 text-sm font-bold text-white hover:shadow-[0_0_30px_rgba(59,130,246,0.5)] transition-all inline-block">
+          Join the Council
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function TeamSection() {
+  const [members, setMembers] = useState<any[]>([]);
+  useEffect(() => { fetch("/api/members").then(r => r.json()).then(d => setMembers(d.members || [])).catch(() => {}); }, []);
+  if (members.length === 0) return null;
+  return (
+    <section id="team" className="relative z-10 py-24 border-t border-white/5 bg-white/[0.02]">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="text-center mb-12">
+          <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">Our Team</h2>
+          <p className="text-sm text-gray-400">Built by founders, for innovators</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto">
+          {members.map((m: any) => (
+            <div key={m.id} className="border border-white/10 bg-white/5 p-6 text-center hover:border-blue-500/40 transition-all">
+              <div className="w-16 h-16 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold text-lg mx-auto mb-4">
+                {m.name.charAt(0)}
+              </div>
+              <h3 className="text-sm font-bold text-white">{m.name}</h3>
+              <p className="text-xs text-blue-400/60 mt-1">{m.role}</p>
+              {m.bio && <p className="text-xs text-gray-500 mt-3 leading-relaxed">{m.bio}</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function WhatWeProvide() {
   return (
-    <section id="about" className="relative z-10 py-24 border-t border-white/5 bg-white/[0.02]">
+    <section id="ecosystem" className="relative z-10 py-24 border-t border-white/5 bg-white/[0.02]">
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-16">
           <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">Beyond capital — full ecosystem support</h2>
@@ -155,7 +266,7 @@ function WhatWeProvide() {
 
 function FAQ() {
   return (
-    <section id="team" className="relative z-10 py-24 border-t border-white/5">
+    <section id="faq" className="relative z-10 py-24 border-t border-white/5">
       <div className="max-w-3xl mx-auto px-6">
         <div className="text-center mb-12">
           <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">Frequently asked questions</h2>

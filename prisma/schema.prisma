@@ -85,6 +85,26 @@ model TeamMember {
   createdAt DateTime @default(now())
 }
 
+model SiteContent {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  category    String
+  imageUrl    String?
+  linkUrl     String?
+  status      String   @default("LAUNCHED")
+  featured    Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
 model AdminSetting {
   id        String   @id @default("admin")
   password  String
