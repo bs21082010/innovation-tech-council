@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  passwordHash  String
+  role          String    @default("USER")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Idea {
+  id          String   @id @default(cuid())
+  name        String
+  title       String
+  category    String
+  description String
+  votes       Int      @default(0)
+  status      String   @default("SUBMITTED")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ContactMessage {
+  id          String   @id @default(cuid())
+  userType    String
+  name        String
+  schoolNumber String?
+  house       String?
+  classField  String?
+  section     String?
+  description String
+  createdAt   DateTime @default(now())
+}
+
+model JoinApplication {
+  id          String   @id @default(cuid())
+  userType    String
+  name        String
+  schoolNumber String?
+  house       String?
+  classField  String?
+  section     String?
+  reason      String
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+}
+
+model NewsArticle {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  excerpt   String?
+  author    String?
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Resource {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  fileUrl     String?
+  type        String
+  category    String?
+  createdAt   DateTime @default(now())
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  bio       String?
+  avatarUrl String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model AdminSetting {
+  id        String   @id @default("admin")
+  password  String
+  updatedAt DateTime @updatedAt
+}
