@@ -4,12 +4,12 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-type Tab = "ideas" | "messages" | "applications" | "news" | "resources" | "members";
+type Tab = "ideas" | "messages" | "applications" | "news" | "resources" | "members" | "projects" | "content";
 
 export default function AdminPage() {
   const [authenticated, setAuthenticated] = useState(false);
   const [tab, setTab] = useState<Tab>("ideas");
-  const [data, setData] = useState<any>({ ideas: [], messages: [], applications: [], articles: [], resources: [], members: [] });
+  const [data, setData] = useState<any>({ ideas: [], messages: [], applications: [], articles: [], resources: [], members: [], projects: [], contents: {} });
   const router = useRouter();
 
   useEffect(() => {
@@ -28,6 +28,8 @@ export default function AdminPage() {
     { key: "news", label: "News", count: data.articles.length },
     { key: "resources", label: "Resources", count: data.resources.length },
     { key: "members", label: "Members", count: data.members.length },
+    { key: "projects", label: "Projects", count: data.projects.length },
+    { key: "content", label: "Site Content", count: Object.keys(data.contents).length },
   ];
 
   return (
@@ -57,7 +59,40 @@ export default function AdminPage() {
         {tab === "news" && <DataTable title="News Articles" headers={["Title", "Author", "Published", "Date"]} rows={data.articles.map((a: any) => [a.title, a.author || "-", a.published ? "Yes" : "No", new Date(a.createdAt).toLocaleDateString()])} />}
         {tab === "resources" && <DataTable title="Resources" headers={["Title", "Type", "Category", "Date"]} rows={data.resources.map((r: any) => [r.title, r.type, r.category || "-", new Date(r.createdAt).toLocaleDateString()])} />}
         {tab === "members" && <DataTable title="Team Members" headers={["Name", "Role", "Order"]} rows={data.members.map((m: any) => [m.name, m.role, String(m.order)])} />}
+        {tab === "projects" && <DataTable title="Projects" headers={["Title", "Category", "Status", "Description"]} rows={data.projects.map((p: any) => [p.title, p.category, p.status, p.description?.slice(0, 100) + "..."])} />}
+        {tab === "content" && <ContentTable title="Site Content" entries={data.contents} />}
       </div>
+    </div>
+  );
+}
+
+function ContentTable({ title, entries }: { title: string; entries: Record<string, string> }) {
+  const keys = Object.keys(entries);
+  return (
+    <div>
+      <h2 className="text-lg font-bold text-white mb-4">{title}</h2>
+      {keys.length === 0 ? (
+        <p className="text-sm text-gray-500">No content entries yet.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-white/10">
+                <th className="text-left py-3 px-4 text-gray-500 font-medium uppercase tracking-wider">Key</th>
+                <th className="text-left py-3 px-4 text-gray-500 font-medium uppercase tracking-wider">Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              {keys.map((k) => (
+                <tr key={k} className="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
+                  <td className="py-3 px-4 text-gray-300 font-mono">{k}</td>
+                  <td className="py-3 px-4 text-gray-300">{entries[k]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
